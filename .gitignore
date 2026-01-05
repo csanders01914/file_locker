@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+*.log
+.env
+.DS_Store
+*.enc
+*.vault
+config.json
+debug.log
+Setup.exe
+VC_redist.x64.exe

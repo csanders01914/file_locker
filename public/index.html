@@ -1,0 +1,1326 @@
+<!--
+  File Locker: A local-only vault for sensitive folders and files.
+  Copyright (C) 2026 Chris S.
+
+  This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Locker - Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .container {
+            width: 650px;
+            text-align: left;
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 12px;
+        }
+
+
+        .tab {
+            padding: 8px 16px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+
+        .tab.active {
+            background: var(--accent-color);
+            color: white;
+        }
+
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 700px;
+            padding-right: 10px;
+        }
+
+
+        .tab-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+
+        .tab-content::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+
+        .tab-content.active {
+            display: block;
+        }
+
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            width: auto;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+
+        .shred-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 12px;
+            border-radius: 12px;
+            color: var(--danger-color);
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            appearance: none;
+            cursor: pointer;
+        }
+
+
+        /* Drag & Drop Overlay */
+        #drop-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border: 4px dashed var(--accent-color);
+            pointer-events: none;
+        }
+
+
+        #drop-overlay.active {
+            display: flex;
+        }
+
+
+        .drop-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+
+        /* Settings Bar */
+        .settings-bar {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.1);
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+
+        input:checked+.slider {
+            background-color: var(--accent-color);
+        }
+
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+        }
+
+
+        .password-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+
+        .password-container input {
+            padding-right: 40px;
+        }
+
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 18px;
+            user-select: none;
+        }
+
+
+        /* ONBOARDING & AUTH */
+        .auth-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #0f172a;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            pointer-events: auto;
+            user-select: none;
+            z-index: 2000;
+        }
+
+
+        .auth-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            pointer-events: auto !important;
+            user-select: text !important;
+            z-index: 3000;
+        }
+
+
+        .auth-card h2 {
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+
+        .profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+
+        .profile-badge:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+        }
+
+
+        .profile-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: #1e293b;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 10px;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            width: 150px;
+            z-index: 100;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            margin-top: 10px;
+        }
+
+
+        .profile-menu.active {
+            display: flex;
+        }
+
+
+        .menu-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+
+        /* SETTINGS PANEL */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+
+        .settings-group {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+
+        .settings-group h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+
+        /* FOOTER FIX */
+        .app-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        .footer-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+
+        .toggle-password:hover {
+            color: var(--accent-color);
+        }
+
+
+        /* SECRET MANAGER STYLES */
+        #notesEditor {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 600px;
+        }
+
+
+        .manager-layout {
+            display: flex;
+            gap: 20px;
+            height: 100%;
+            overflow: hidden;
+        }
+
+
+        .secret-list {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+
+        .list-header {
+            padding: 12px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+
+        .search-container {
+            position: relative;
+        }
+
+
+        .search-container input {
+            padding-left: 35px;
+            height: 35px;
+            font-size: 14px;
+        }
+
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+
+        .scrollable-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+
+        .secret-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+        }
+
+
+        .secret-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+        }
+
+
+        .secret-item.active {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: var(--accent-color);
+        }
+
+
+        .type-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+
+        .secret-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+
+        .secret-title {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+
+        .secret-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+
+        .secret-detail {
+            flex: 1.5;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+
+        .detail-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        .detail-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+
+        .type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+
+        .type-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+
+        .type-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+
+        .type-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-secondary);
+            gap: 10px;
+        }
+
+
+        .empty-icon {
+            font-size: 48px;
+            opacity: 0.5;
+        }
+
+
+        input,
+        textarea {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            pointer-events: auto !important;
+            -webkit-user-modify: read-write-plaintext-only;
+        }
+
+
+        .nuclear-box {
+            margin-top: 40px;
+            padding: 25px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            text-align: left;
+        }
+
+
+        .nuclear-title {
+            color: #ef4444;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+        .nuclear-confirm-input {
+            background: rgba(0, 0, 0, 0.4) !important;
+            border-color: rgba(239, 68, 68, 0.5) !important;
+            margin: 15px 0;
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+
+        .btn-nuclear {
+            background: #ef4444 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+
+        .btn-nuclear:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+
+        /* Help Section Styling */
+        .help-section {
+            margin-bottom: 30px;
+        }
+
+
+        .help-section h3 {
+            font-size: 18px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+
+        .help-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+
+        .help-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+
+        .help-card h4 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: var(--text-primary);
+        }
+
+
+        .help-card p {
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+
+        /* Shredding Animation Overlay */
+        .shred-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(20px);
+        }
+
+
+        .shred-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: shred-shake 0.1s infinite alternate;
+            filter: drop-shadow(0 0 20px #ef4444);
+        }
+
+
+        .shred-bar-container {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+
+        .shred-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #ef4444;
+            box-shadow: 0 0 15px #ef4444;
+            transition: width 0.1s linear;
+        }
+
+
+        .shred-text {
+            color: #ef4444;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: text-glitch 0.2s infinite;
+        }
+
+
+        @keyframes shred-shake {
+            0% {
+                transform: translate(-2px, -2px) rotate(-1deg);
+            }
+
+
+            100% {
+                transform: translate(2px, 2px) rotate(1deg);
+            }
+        }
+
+
+        @keyframes text-glitch {
+            0% {
+                opacity: 1;
+                transform: skew(0deg);
+            }
+
+
+            20% {
+                opacity: 0.8;
+                transform: skew(10deg);
+                color: #fff;
+            }
+
+
+            40% {
+                opacity: 1;
+                transform: skew(-10deg);
+                color: #ef4444;
+            }
+
+
+            100% {
+                opacity: 1;
+                transform: skew(0deg);
+            }
+        }
+    </style>
+</head>
+
+
+<body>
+    <!-- Auth Overlay (Login) -->
+    <div id="authOverlay" class="auth-overlay" style="display: none;">
+        <div class="auth-card">
+            <h1 style="color: var(--accent-color); margin-bottom: 30px;">File Locker Vault</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 25px;">Enter your master password to access your
+                encrypted profile and secrets.</p>
+            <div class="input-group">
+                <input type="password" id="loginMasterPwd" placeholder="Master Password"
+                    style="height: 50px; font-size: 18px; text-align: center;">
+            </div>
+            <button id="loginBtn" style="height: 50px; margin-top: 20px;">Unlock Application</button>
+            <p id="authError" style="color: #ef4444; margin-top: 15px; font-size: 14px;"></p>
+
+
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px;">Need a different profile?
+                </p>
+                <button id="goToInitBtn" class="btn-secondary" style="width: 100%; font-size: 13px;">Create New User
+                    Profile</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Initialization Overlay (First Run) -->
+    <div id="initOverlay" class="auth-overlay" style="display: none;">
+        <div class="auth-card">
+            <h1 style="color: var(--accent-color); margin-bottom: 20px;">Initialize Vault</h1>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">Create your local-only profile. All data stays
+                on this machine.</p>
+            <div class="input-group">
+                <label>Your Name</label>
+                <input type="text" id="initName" placeholder="e.g. John Doe">
+            </div>
+            <div class="input-group" style="margin-top: 10px;">
+                <label>Create App Master Password</label>
+                <input type="password" id="initMasterPwd"
+                    placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+            </div>
+            <div class="input-group" style="margin-top: 10px;">
+                <label>Confirm Password</label>
+                <input type="password" id="initMasterPwdConfirm"
+                    placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+            </div>
+            <button id="createProfileBtn" style="margin-top: 30px;">Create Profile & Get Started</button>
+            <button id="backToLoginBtn" class="btn-secondary"
+                style="width: 100%; margin-top: 15px; font-size: 13px;">Back to Login</button>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <h1>File Locker</h1>
+
+
+        <div class="tabs">
+            <div class="tab active" data-tab="lock">Secure & Lock</div>
+            <div class="tab" data-tab="unlock">Manual Unlock</div>
+            <div class="tab" data-tab="shred">Direct Shred</div>
+            <div class="tab" data-tab="notes">Secure Notes</div>
+            <div class="tab" data-tab="settings">Settings</div>
+            <div class="tab" data-tab="help">Help & Docs</div>
+        </div>
+
+
+        <div id="userBadge" class="profile-badge" style="display: none; align-self: flex-end;">
+            <div class="avatar-circle" id="userAvatar">U</div>
+            <span id="userName">User</span>
+
+
+            <div id="profileMenu" class="profile-menu">
+                <div class="menu-item" id="switchUserBtn">🚪 Logout / Switch</div>
+                <div class="menu-item" onclick="document.querySelector('[data-tab=settings]').click()">⚙️️ Settings
+                </div>
+            </div>
+        </div>
+
+
+        <!-- LOCK TAB -->
+        <div id="lock" class="tab-content active">
+            <p>Encrypt a folder and replace it with a secure shortcut.</p>
+            <div class="input-group">
+                <label>Select Folder to Lock</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="lockPath" readonly placeholder="No folder selected">
+                    <button class="btn-secondary browse-btn" data-target="lockPath" data-type="dir">Browse</button>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Encryption Password</label>
+                <div class="password-container">
+                    <input type="password" id="lockPassword"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                    <span class="toggle-password" data-target="lockPassword">&#x1f441;&#xfe0f;</span>
+                </div>
+            </div>
+            <div class="input-group">
+                <label
+                    style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--accent-color); font-weight: 600;">
+                    <input type="checkbox" id="enableDecoy" style="width: auto;">
+                    ENABLE DECOY VAULT (Plausible Deniability)
+                </label>
+                <div id="decoyField"
+                    style="display: none; margin-top: 10px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px dashed var(--accent-color);">
+                    <div class="input-group">
+                        <label>Set Decoy Password</label>
+                        <div class="password-container">
+                            <input type="password" id="decoyPassword"
+                                placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                            <span class="toggle-password" data-target="decoyPassword">&#x1f441;&#xfe0f;</span>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top: 10px;">
+                        <label>Confirm Decoy Password</label>
+                        <div class="password-container">
+                            <input type="password" id="decoyPasswordConfirm"
+                                placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                            <span class="toggle-password" data-target="decoyPasswordConfirm">&#x1f441;&#xfe0f;</span>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 12px; margin-top: 10px; line-height: 1.4;">
+                        <strong>HOW IT WORKS:</strong><br>
+                        1. Create a subfolder named <code>decoy</code> inside your target folder.<br>
+                        2. Put "safe" files in that <code>decoy</code> folder.<br>
+                        3. When you use the Decoy Password, <strong>ONLY</strong> the files in the decoy folder will be
+                        restored.
+                    </p>
+                </div>
+            </div>
+            <button id="execLockBtn">Secure & Lock Folder</button>
+        </div>
+
+
+        <!-- UNLOCK TAB -->
+        <div id="unlock" class="tab-content">
+            <p>Manually unlock a <code>._vault</code> folder.</p>
+            <div class="input-group">
+                <label>Select Vault Folder</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="unlockPath" placeholder="Pick a ._vault folder or paste full path">
+                    <button class="btn-secondary browse-btn" data-target="unlockPath" data-type="both">Browse</button>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <div class="password-container">
+                    <input type="password" id="unlockPassword"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                    <span class="toggle-password" data-target="unlockPassword">&#x1f441;&#xfe0f;</span>
+                </div>
+            </div>
+            <div class="input-group">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <input type="checkbox" id="mountDrive" style="width: auto;">
+                    Mount as Virtual Drive (X:)
+                </label>
+            </div>
+            <button id="execUnlockBtn">Decrypt & Open</button>
+        </div>
+
+
+        <!-- SHRED TAB -->
+        <div id="shred" class="tab-content">
+            <div class="shred-warning">
+                <strong>WARNING:</strong> Shredding is permanent. Files are overwritten with random data and cannot be
+                recovered even by professional software.
+            </div>
+            <div class="input-group">
+                <label>Select File or Folder to Shred</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="shredPath" readonly placeholder="No target selected">
+                    <button class="btn-secondary browse-btn" data-target="shredPath" data-type="file">File</button>
+                    <button class="btn-secondary browse-btn" data-target="shredPath" data-type="dir">Folder</button>
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Shredding Intensity</label>
+                <select id="shredIntensity">
+                    <option value="1">1 Pass (Fastest)</option>
+                    <option value="3" selected>3 Passes (Secure)</option>
+                    <option value="7">7 Passes (Ultra Secure)</option>
+                    <option value="35">35 Passes (Gutmann Method - Extreme)</option>
+                </select>
+            </div>
+
+
+            <button id="execShredBtn" style="background: var(--error-color);">Shred Forever</button>
+        </div>
+        <div id="settings" class="tab-content">
+            <h2 style="margin-top: 0;">Application Settings</h2>
+            <div class="settings-grid">
+                <div class="settings-group">
+                    <h3>&#x1f3a8; Display & Appearance</h3>
+                    <div class="input-group">
+                        <label>Preferred Theme</label>
+                        <select id="configTheme">
+                            <option value="dark">Default Dark</option>
+                            <option value="glass">Glassmorphism Pro</option>
+                            <option value="nordic">Nordic Ice</option>
+                            <option value="cyberpunk">Cyberpunk Gold</option>
+                            <option value="emerald">Emerald Forest</option>
+                            <option value="midnight">Midnight Purple</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="settings-group">
+                    <h3>&#x26a1; Advanced Operations</h3>
+                    <div class="input-group">
+                        <label>Default Shred Passes</label>
+                        <select id="configShred">
+                            <option value="1">1 Pass</option>
+                            <option value="3">3 Passes</option>
+                            <option value="7">7 Passes</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Auto-Lock Sensitivity</label>
+                        <select id="configAutoLockTime">
+                            <option value="1">1 Minute</option>
+                            <option value="5" selected>5 Minutes</option>
+                            <option value="15">15 Minutes</option>
+                        </select>
+                    </div>
+                </div>
+
+
+                <div class="settings-group">
+                    <h3>&#x1f6e1;&#xfe0f;️ Security & Identity</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary);">Your profile is bound to: <code
+                            id="displayMachineId">---</code></p>
+                    <button id="logoutBtn" class="btn-secondary"
+                        style="margin-top: 10px; background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2);">Wipe
+                        Local App Data & Logout</button>
+                    <p style="color: #ef4444; font-size: 11px; margin-top: 5px;">* This will shred your profile and
+                        settings, but encrypted vaults remain safe.</p>
+                </div>
+            </div>
+            <button id="saveConfigBtn" style="margin-top: 20px;">Save All App Settings</button>
+
+
+            <!-- SUPER NUCLEAR WIPE SECTION -->
+            <div class="nuclear-box">
+                <div class="nuclear-title">
+                    <span>&#x2622;&#xfe0f;️</span> SUPER NUCLEAR WIPE
+                </div>
+                <p style="color: rgba(239, 68, 68, 0.8); font-size: 13px; margin-bottom: 15px;">
+                    <strong>DANGER:</strong> This is the ultimate "Panic Button". It will recursively SHRED all tracked
+                    vaults, your user profile, app settings, and activity logs. This cannot be undone.
+                </p>
+                <div class="input-group">
+                    <label style="color: #ef4444; font-size: 11px;">TYPE "SHRED ALL" TO ENABLE BUTTON</label>
+                    <input type="text" id="nuclearConfirm" class="nuclear-confirm-input" placeholder="CONFIRMATION">
+                </div>
+                <button id="ultraNukeBtn" class="btn-nuclear" disabled>&#x2622;&#xfe0f;️ EXECUTE TOTAL WIPEOUT</button>
+            </div>
+        </div>
+
+
+        <!-- HELP TAB -->
+        <div id="help" class="tab-content">
+            <h2 style="margin-top: 0;">User Guide & Documentation</h2>
+            <div class="help-section">
+                <h3>&#x1f6e1;&#xfe0f;️ Core Functions</h3>
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h4>Locking Folders</h4>
+                        <p>Drag any folder into the "Secure & Lock" tab. Enter a password to encrypt it with AES-256.
+                            The original folder will be replaced by a hidden vault and a standard shortcut.</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>Decoy Vaults</h4>
+                        <p>Toggle "Decoy Mode" during locking to enable Plausible Deniability. Files inside a folder
+                            named <strong>"decoy"</strong> will be revealed if you provide the Decoy Password, while
+                            real data remains hidden and encrypted.</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="help-section">
+                <h3>🚀 Advanced Security</h3>
+                <div class="help-grid">
+                    <div class="help-card">
+                        <h4>Secure Notes</h4>
+                        <p>A built-in encrypted database for passwords and private text. Uses independent high-grade
+                            encryption from your main profile.</p>
+                    </div>
+                    <div class="help-card">
+                        <h4>Direct Shredding</h4>
+                        <p>Permanently destroy files using multi-pass overwriting. Data shredded here is unrecoverable
+                            even with professional forensics.</p>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="help-section"
+                style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 20px; border-radius: 12px; margin-top: 20px;">
+                <h3 style="color: #ef4444; margin-top: 0;">&#x2622;&#xfe0f;️ Super Nuclear Wipe</h3>
+                <p style="font-size: 14px; line-height: 1.6;">The ultimate panic button. Triggered from the Settings
+                    tab, this will recursively shred every tracked vault, your entire user profile, activity logs, and
+                    application configuration. <strong>Warning: This action is instantaneous and irreversible.</strong>
+                </p>
+            </div>
+
+            <div class="help-section"
+                style="margin-top: 25px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+                <h3>&#x1f4e7; Support & Inquiries</h3>
+                <p style="font-size: 14px; color: var(--text-secondary);">Need help? Reach out to us at: <a
+                        href="mailto:Support@Tools-Library.com"
+                        style="color: var(--accent-color); text-decoration: none; font-weight: 600;">Support@Tools-Library.com</a>
+                </p>
+            </div>
+
+
+            <div class="help-section"
+                style="margin-top: 30px; text-align: center; color: var(--text-secondary); font-size: 12px;">
+                <p>Secure Locker v1.0.0 | AES-256 Military Grade Encryption | Multi-Pass Shredding</p>
+            </div>
+        </div>
+
+
+        <!-- NOTES TAB -->
+        <div id="notes" class="tab-content">
+            <p>Store encrypted passwords and text-based secrets.</p>
+
+
+            <!-- Setup View -->
+            <div id="notesSetup" style="display: none;">
+                <div class="shred-warning"
+                    style="background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.2); color: #60a5fa;">
+                    <strong>INITIAL SETUP:</strong> Create a Master Password to secure your notes.
+                    This password cannot be recovered if lost.
+                </div>
+                <div class="input-group">
+                    <label>Create Master Password</label>
+                    <input type="password" id="setupMasterPwd"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmMasterPwd"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                </div>
+                <button id="setupNotesBtn">Create Secure Vault</button>
+            </div>
+
+
+            <!-- Unlock View -->
+            <div id="notesUnlock">
+                <div class="input-group">
+                    <label>Master Password</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="password" id="notesMasterPwd"
+                            placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                        <button class="btn-secondary" id="loadNotesBtn">Unlock Secrets</button>
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="notesEditor" style="display: none;">
+                <div class="manager-layout">
+                    <!-- Sidebar: List of Secrets -->
+                    <div class="secret-list">
+                        <div class="list-header">
+                            <div class="search-container">
+                                <span class="search-icon">&#x1f50d;</span>
+                                <input type="text" id="secretSearch" placeholder="Search secrets...">
+                            </div>
+                            <button id="addNewSecretBtn" style="padding: 8px; font-size: 14px;">+ Add New Entry</button>
+                        </div>
+                        <div class="scrollable-list" id="secretsContainer">
+                            <div class="empty-state">
+                                <div class="empty-icon">&#x1f4c2;</div>
+                                <p>No secrets found</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Main Window: Editor -->
+                    <div class="secret-detail">
+                        <div id="detailEmpty" class="empty-state">
+                            <div class="empty-icon">🔒</div>
+                            <p>Select a entry to view or edit</p>
+                        </div>
+
+
+                        <div id="detailEditor" style="display: none; height: 100%; flex-direction: column;">
+                            <div class="detail-header">
+                                <h3 id="detailTitle">New Secret</h3>
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="saveSecretBtn" style="padding: 6px 12px; font-size: 13px;">Save</button>
+                                    <button id="deleteSecretBtn" class="btn-secondary"
+                                        style="padding: 6px 12px; font-size: 13px; background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.3);">Delete</button>
+                                </div>
+                            </div>
+                            <div class="detail-body">
+                                <div class="type-selector">
+                                    <div class="type-btn active" data-type="note">&#x1f4dd; Note</div>
+                                    <div class="type-btn" data-type="login">🔑 Login</div>
+                                    <div class="type-btn" data-type="address">&#x1f3e0; Address</div>
+                                </div>
+
+
+                                <!-- FORM: NOTE -->
+                                <div id="formNote" class="form-grid">
+                                    <div class="input-group">
+                                        <label>Subject / Title</label>
+                                        <input type="text" id="noteTitle" placeholder="My Private Diary">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Content</label>
+                                        <textarea id="noteContent"
+                                            style="width: 100%; height: 260px; resize: none; background: rgba(0,0,0,0.2); color:white; border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px;"
+                                            placeholder="Type your notes here..."></textarea>
+                                    </div>
+                                </div>
+
+
+                                <!-- FORM: LOGIN -->
+                                <div id="formLogin" class="form-grid" style="display: none;">
+                                    <div class="input-group">
+                                        <label>Service Name</label>
+                                        <input type="text" id="loginName" placeholder="Google / Amazon">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Username / Email</label>
+                                        <input type="text" id="loginUser" placeholder="user@example.com">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Password</label>
+                                        <div class="password-container">
+                                            <input type="password" id="loginPwd"
+                                                placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+                                            <span class="toggle-password"
+                                                data-target="loginPwd">&#x1f441;&#xfe0f;</span>
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Website URL</label>
+                                        <input type="text" id="loginUrl" placeholder="https://example.com">
+                                    </div>
+                                </div>
+
+
+                                <!-- FORM: ADDRESS -->
+                                <div id="formAddress" class="form-grid" style="display: none;">
+                                    <div class="input-group">
+                                        <label>Label</label>
+                                        <input type="text" id="addressLabel" placeholder="Home / Work">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Full Address</label>
+                                        <textarea id="addressFull"
+                                            style="width: 100%; height: 120px; resize: none; background: rgba(0,0,0,0.2); color:white; border: 1px solid var(--glass-border); border-radius: 8px; padding: 10px;"
+                                            placeholder="123 Main St..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 15px;">
+                    <button id="lockNotesBtn" class="btn-secondary" style="width: auto; padding: 8px 15px;">Lock
+                        Security Vault</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- GLOBAL SETTINGS BAR -->
+        <div class="settings-bar"
+            style="margin-top: 20px; border-top: 1px solid var(--glass-border); padding-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div id="status" class="status-msg" style="margin: 0;"></div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 14px; color: var(--text-secondary);">Auto-Lock (5m):</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoLockToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- DRAG OVERLAY -->
+        <div id="drop-overlay">
+            <div class="drop-icon">&#x1f4c2;</div>
+            <h2>Drop to Select Path</h2>
+        </div>
+
+
+        <div id="shredOverlay" class="shred-overlay">
+            <div class="shred-icon">&#x1f4c4;</div>
+            <div class="shred-text">Shredding Data</div>
+            <div class="shred-bar-container">
+                <div id="shredBarFill" class="shred-bar-fill"></div>
+            </div>
+        </div>
+
+
+        <script src="renderer.js"></script>
+</body>
+
+
+</html>

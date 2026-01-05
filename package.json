@@ -1,0 +1,55 @@
+{
+  "name": "file-locker",
+  "version": "1.0.0",
+  "description": "AES-256 Folder Locker & Secure Shredder",
+  "main": "index.js",
+  "scripts": {
+    "start": "electron --max-old-space-size=4096 .",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "electron-packager . \"File Locker\" --platform=win32 --arch=x64 --out=release --overwrite --icon=app_icon.ico",
+    "dist": "electron-builder --win"
+  },
+  "keywords": [
+    "encryption",
+    "security",
+    "locker",
+    "shredder"
+  ],
+  "author": "Antigravity",
+  "license": "GPL-3.0-or-later",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^24.13.3",
+    "electron-packager": "^17.1.2",
+    "png-to-ico": "^3.0.1"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "winreg": "^1.2.5"
+  },
+  "build": {
+    "appId": "com.filelocker.app",
+    "productName": "File Locker",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "app_icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENSE.txt",
+      "include": "installer.nsh"
+    },
+    "files": [
+      "**/*",
+      "!dist/*"
+    ]
+  }
+}

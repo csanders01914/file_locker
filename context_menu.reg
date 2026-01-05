@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+; File Locker Context Menu Registration
+; Replace YOUR_APP_PATH with the actual path to File Locker.exe (e.g., C:\\Program Files\\File Locker\\File Locker.exe)
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\SecureLocker_Shred]
+@="Shred with Secure Locker"
+"Icon"="YOUR_APP_PATH"
+
+[HKEY_CURRENT_USER\Software\Classes\*\shell\SecureLocker_Shred\command]
+@="\"YOUR_APP_PATH\" --shred \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\SecureLocker_Shred]
+@="Shred with Secure Locker"
+"Icon"="YOUR_APP_PATH"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\SecureLocker_Shred\command]
+@="\"YOUR_APP_PATH\" --shred \"%1\""
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\SecureLocker_Lock]
+@="Secure & Lock Folder"
+"Icon"="YOUR_APP_PATH"
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell\SecureLocker_Lock\command]
+@="\"YOUR_APP_PATH\" --lock \"%1\""

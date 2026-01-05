@@ -1,0 +1,80 @@
+<!--
+  File Locker: A local-only vault for sensitive folders and files.
+  Copyright (C) 2026 Chris S.
+
+  This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locked Folder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Access Restricted</h1>
+    <p id="folderName">This folder is secured with AES-256</p>
+
+    <div class="input-group">
+      <label for="password">Password</label>
+      <input type="password" id="password"
+        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;">
+    </div>
+
+    <div class="input-group">
+      <label
+        style="display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-secondary); font-size: 14px;">
+        <input type="checkbox" id="mountDrive" style="width: auto;">
+        Mount as Virtual Drive (X:)
+      </label>
+    </div>
+
+    <button id="unlockBtn">Unlock Folder</button>
+
+    <div id="status" class="status-msg"></div>
+    <div id="attempts" class="attempts"></div>
+  </div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+    const passwordInput = document.getElementById('password');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const statusDiv = document.getElementById('status');
+    const attemptsDiv = document.getElementById('attempts');
+
+    unlockBtn.addEventListener('click', () => {
+      const password = passwordInput.value;
+      const mount = document.getElementById('mountDrive').checked;
+      if (!password) return;
+
+      statusDiv.textContent = 'Decrypting...';
+      ipcRenderer.send('attempt-unlock', password, mount);
+    });
+
+    ipcRenderer.on('unlock-result', (event, { success, message, remainingAttempts }) => {
+      if (success) {
+        statusDiv.className = 'status-msg success';
+        statusDiv.textContent = 'Success! Unlocking...';
+      } else {
+        statusDiv.className = 'status-msg error';
+        statusDiv.textContent = message;
+        if (remainingAttempts !== undefined) {
+          attemptsDiv.textContent = `${remainingAttempts} attempts remaining before data shredding`;
+        }
+      }
+    });
+
+    passwordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') unlockBtn.click();
+    });
+  </script>
+</body>
+
+</html>

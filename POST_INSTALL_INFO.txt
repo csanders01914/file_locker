@@ -1,0 +1,17 @@
+FILE LOCKER: SUCCESSFUL INSTALLATION
+
+Thank you for choosing File Locker. Your privacy is now in your hands.
+
+QUICK START GUIDE:
+
+1. SET MASTER PASSWORD: Upon first launch, you will be asked to create a Master Password. Choose a strong, memorable phrase.
+2. SECURE FOLDERS: Right-click any folder in Windows Explorer and select "Secure & Lock Folder" to apply AES-256 encryption.
+3. DECOY SYSTEM: You can set a decoy password to reveal "safe" files if forced to unlock your vault.
+4. EMERGENCY NUKE: Press Ctrl+Shift+Alt+F12 in an emergency to immediately shred all tracked vaults and application data.
+5. SECURE NOTES: Use the built-in Secrets Manager for passwords, keys, and private logs.
+
+NEED HELP?
+Check the `debug.log` in the application directory if you encounter any issues. 
+
+For technical support, email: Support@Tools-Library.com
+Stay safe!

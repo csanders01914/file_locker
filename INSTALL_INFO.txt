@@ -1,0 +1,14 @@
+FILE LOCKER: PRE-INSTALLATION INFORMATION
+
+Welcome to File Locker, your local vault for sensitive data. 
+
+IMPORTANT SECURITY WARNINGS (PLEASE READ):
+
+1. LOCAL-ONLY ENCRYPTION: All encryption happens on your machine. We do not store your passwords or keys on any server.
+2. NO RECOVERY: There is NO "Forgot Password" or recovery feature. If you lose your Master Password, your encrypted data will be permanently locked.
+3. DATA BACKUP: Always keep an unencrypted backup of your critical files in a physical safe or offline location before locking them for the first time.
+4. SYSTEM COMPATIBILITY: Designed for Windows 10 and 11. Requires administrator privileges for some shell integration features (Context Menu).
+
+By proceeding with the installation, you acknowledge that you have read and understood these security policies.
+
+Support: Support@Tools-Library.com
