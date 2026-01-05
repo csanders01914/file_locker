@@ -47,10 +47,10 @@ A professional-grade Electron application designed for secure folder locking, fi
 
 A full User Guide is available within the application under the **"Help & Docs"** tab.
 
-## � Support
+## 📧 Support
 
 For technical support or inquiries, please email: [Support@Tools-Library.com](mailto:Support@Tools-Library.com)
 
-## �📜 License
+## 📜 License
 
 Private Property. All rights reserved.
